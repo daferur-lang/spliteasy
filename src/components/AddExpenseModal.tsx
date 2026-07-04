@@ -27,8 +27,12 @@ export function AddExpenseModal({ group, onClose }: AddExpenseModalProps) {
 
   const getSplits = (): Record<string, number> => {
     if (splitType === 'equal') {
-      const share = Math.round((totalAmount / group.members.length) * 100) / 100
-      return Object.fromEntries(group.members.map(m => [m.id, share]))
+      const n = group.members.length
+      const share = Math.round((totalAmount / n) * 100) / 100
+      const remainder = Math.round((totalAmount - share * n) * 100) / 100
+      return Object.fromEntries(
+        group.members.map((m, i) => [m.id, i === n - 1 ? Math.round((share + remainder) * 100) / 100 : share])
+      )
     }
     if (splitType === 'custom') {
       return Object.fromEntries(
